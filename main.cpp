@@ -1,3 +1,4 @@
+
 // C++20+. With local headers, export via: python tools/cp.py export
 // CP-STL index: cp-stl/docs/usage/README.md
 // Uncomment only what this problem needs; VS and tools/cp.py know these paths.
@@ -97,129 +98,142 @@ void print(R&& a, char separator = ' ', char ending = '\n') {
 }
 
 namespace cp_debug {
-template<typename T>
-struct IsOptional : false_type {};
-template<typename T>
-struct IsOptional<optional<T>> : true_type {};
-template<typename T>
-struct IsVariant : false_type {};
-template<typename... T>
-struct IsVariant<variant<T...>> : true_type {};
+    template<typename T>
+    struct IsOptional : false_type {};
+    template<typename T>
+    struct IsOptional<optional<T>> : true_type {};
+    template<typename T>
+    struct IsVariant : false_type {};
+    template<typename... T>
+    struct IsVariant<variant<T...>> : true_type {};
 
-template<typename T>
-concept PairLike = requires(T x) { x.first; x.second; };
-template<typename T>
-concept StackLike = requires(T x) { x.top(); x.pop(); x.empty(); };
-template<typename T>
-concept QueueLike = requires(T x) { x.front(); x.pop(); x.empty(); };
+    template<typename T>
+    concept PairLike = requires(T x) { x.first; x.second; };
+    template<typename T>
+    concept StackLike = requires(T x) { x.top(); x.pop(); x.empty(); };
+    template<typename T>
+    concept QueueLike = requires(T x) { x.front(); x.pop(); x.empty(); };
 
-inline void text(string_view value, char quote = '"') {
-    cerr << quote;
-    for (char c : value) {
-        switch (c) {
-        case '\\': cerr << "\\\\"; break;
-        case '\n': cerr << "\\n"; break;
-        case '\r': cerr << "\\r"; break;
-        case '\t': cerr << "\\t"; break;
-        case '\0': cerr << "\\0"; break;
-        default:
-            if (c == quote) cerr << '\\';
-            cerr << c;
+    inline void text(string_view value, char quote = '"') {
+        cerr << quote;
+        for (char c : value) {
+            switch (c) {
+            case '\\': cerr << "\\\\"; break;
+            case '\n': cerr << "\\n"; break;
+            case '\r': cerr << "\\r"; break;
+            case '\t': cerr << "\\t"; break;
+            case '\0': cerr << "\\0"; break;
+            default:
+                if (c == quote) cerr << '\\';
+                cerr << c;
+            }
         }
+        cerr << quote;
     }
-    cerr << quote;
-}
 
-// One recursive entry point avoids overload-order problems with nested types.
-template<typename T>
-void write(T&& value) {
-    using U = remove_cvref_t<T>;
-    if constexpr (is_same_v<U, bool> || is_same_v<U, vector<bool>::reference>) {
-        cerr << (value ? "true" : "false");
-    } else if constexpr (is_same_v<U, char>) {
-        text(string_view(&value, 1), '\'');
-    } else if constexpr (is_array_v<U> && is_same_v<remove_cv_t<remove_extent_t<U>>, char>) {
-        const auto last = find(begin(value), end(value), '\0');
-        text(string_view(value, static_cast<size_t>(last - begin(value))));
-    } else if constexpr (is_same_v<U, string> || is_same_v<U, string_view>) {
-        text(value);
-    } else if constexpr (is_same_v<U, char*> || is_same_v<U, const char*>) {
-        if (value) text(value);
-        else cerr << "nullptr";
-    } else if constexpr (IsOptional<U>::value) {
-        if (value) { cerr << "Some("; write(*value); cerr << ')'; }
-        else cerr << "None";
-    } else if constexpr (IsVariant<U>::value) {
-        if (value.valueless_by_exception()) cerr << "Variant(valueless)";
-        else {
-            cerr << "Variant(";
-            visit([](auto&& x) { write(std::forward<decltype(x)>(x)); }, value);
+    // One recursive entry point avoids overload-order problems with nested types.
+    template<typename T>
+    void write(T&& value) {
+        using U = remove_cvref_t<T>;
+        if constexpr (is_same_v<U, bool> || is_same_v<U, vector<bool>::reference>) {
+            cerr << (value ? "true" : "false");
+        }
+        else if constexpr (is_same_v<U, char>) {
+            text(string_view(&value, 1), '\'');
+        }
+        else if constexpr (is_array_v<U> && is_same_v<remove_cv_t<remove_extent_t<U>>, char>) {
+            const auto last = find(begin(value), end(value), '\0');
+            text(string_view(value, static_cast<size_t>(last - begin(value))));
+        }
+        else if constexpr (is_same_v<U, string> || is_same_v<U, string_view>) {
+            text(value);
+        }
+        else if constexpr (is_same_v<U, char*> || is_same_v<U, const char*>) {
+            if (value) text(value);
+            else cerr << "nullptr";
+        }
+        else if constexpr (IsOptional<U>::value) {
+            if (value) { cerr << "Some("; write(*value); cerr << ')'; }
+            else cerr << "None";
+        }
+        else if constexpr (IsVariant<U>::value) {
+            if (value.valueless_by_exception()) cerr << "Variant(valueless)";
+            else {
+                cerr << "Variant(";
+                visit([](auto&& x) { write(std::forward<decltype(x)>(x)); }, value);
+                cerr << ')';
+            }
+        }
+        else if constexpr (is_same_v<U, monostate>) {
+            cerr << "monostate";
+        }
+        else if constexpr (PairLike<T>) {
+            cerr << '{'; write(value.first); cerr << ", "; write(value.second); cerr << '}';
+        }
+        else if constexpr (StackLike<U> || QueueLike<U>) {
+            // Show pop order using a copy; the original adaptor is unchanged.
+            auto copy = value;
+            cerr << '{';
+            bool first = true;
+            while (!copy.empty()) {
+                if (!first) cerr << ", ";
+                if constexpr (StackLike<U>) write(copy.top());
+                else write(copy.front());
+                copy.pop();
+                first = false;
+            }
+            cerr << '}';
+        }
+        else if constexpr (ranges::input_range<T>) {
+            cerr << '{';
+            bool first = true;
+            for (auto&& x : value) {
+                if (!first) cerr << ", ";
+                write(std::forward<decltype(x)>(x));
+                first = false;
+            }
+            cerr << '}';
+        }
+        else if constexpr (requires { typename tuple_size<U>::type; }) {
+            cerr << '(';
+            apply([](auto&&... x) {
+                [[maybe_unused]] size_t index = 0;
+                ((cerr << (index++ ? ", " : ""), write(std::forward<decltype(x)>(x))), ...);
+            }, value);
             cerr << ')';
         }
-    } else if constexpr (is_same_v<U, monostate>) {
-        cerr << "monostate";
-    } else if constexpr (PairLike<T>) {
-        cerr << '{'; write(value.first); cerr << ", "; write(value.second); cerr << '}';
-    } else if constexpr (StackLike<U> || QueueLike<U>) {
-        // Show pop order using a copy; the original adaptor is unchanged.
-        auto copy = value;
-        cerr << '{';
-        bool first = true;
-        while (!copy.empty()) {
-            if (!first) cerr << ", ";
-            if constexpr (StackLike<U>) write(copy.top());
-            else write(copy.front());
-            copy.pop();
-            first = false;
+        else if constexpr (requires { cerr << value; }) {
+            cerr << value;  // Numbers, bitset, complex, and custom operator<<.
         }
-        cerr << '}';
-    } else if constexpr (ranges::input_range<T>) {
-        cerr << '{';
-        bool first = true;
-        for (auto&& x : value) {
-            if (!first) cerr << ", ";
-            write(std::forward<decltype(x)>(x));
-            first = false;
+        else {
+            static_assert(is_void_v<U>, "debug: provide operator<<(ostream&, const T&) for this type");
         }
-        cerr << '}';
-    } else if constexpr (requires { typename tuple_size<U>::type; }) {
-        cerr << '(';
-        apply([](auto&&... x) {
-            [[maybe_unused]] size_t index = 0;
-            ((cerr << (index++ ? ", " : ""), write(std::forward<decltype(x)>(x))), ...);
-        }, value);
-        cerr << ')';
-    } else if constexpr (requires { cerr << value; }) {
-        cerr << value;  // Numbers, bitset, complex, and custom operator<<.
-    } else {
-        static_assert(is_void_v<U>, "debug: provide operator<<(ostream&, const T&) for this type");
     }
-}
 
-inline void header(const char* file, int line, const char* names) {
-    string_view filename(file);
-    const auto slash = filename.find_last_of("/\\");
-    if (slash != string_view::npos) filename.remove_prefix(slash + 1);
-    cerr << '[' << filename << ':' << line << "] [" << names << "] = [";
-}
+    inline void header(const char* file, int line, const char* names) {
+        string_view filename(file);
+        const auto slash = filename.find_last_of("/\\");
+        if (slash != string_view::npos) filename.remove_prefix(slash + 1);
+        cerr << '[' << filename << ':' << line << "] [" << names << "] = [";
+    }
 
-template<typename... T>
-void values(T&&... value) {
-    [[maybe_unused]] size_t index = 0;
-    ((cerr << (index++ ? ", " : ""), write(std::forward<T>(value))), ...);
-}
+    template<typename... T>
+    void values(T&&... value) {
+        [[maybe_unused]] size_t index = 0;
+        ((cerr << (index++ ? ", " : ""), write(std::forward<T>(value))), ...);
+    }
 
-template<ranges::input_range R>
-void matrix(const char* file, int line, const char* name, R&& rows) {
-    header(file, line, name);
-    cerr << '\n';
-    for (auto&& row : rows) {
-        cerr << "  ";
-        write(std::forward<decltype(row)>(row));
+    template<ranges::input_range R>
+    void matrix(const char* file, int line, const char* name, R&& rows) {
+        header(file, line, name);
         cerr << '\n';
+        for (auto&& row : rows) {
+            cerr << "  ";
+            write(std::forward<decltype(row)>(row));
+            cerr << '\n';
+        }
+        cerr << "]\n";
     }
-    cerr << "]\n";
-}
 }  // namespace cp_debug
 
 // Uncomment before the macro definitions below when needed.
@@ -252,12 +266,29 @@ void solve() {
     string l, r;
     cin >> l >> r;
     if (r == l) {
-        rep(i, 0, n) cout << '0';
+        cout << r << '\n';
         return;
     }
     if (r[0] != l[0]) {
         rep(i, 0, n) cout << '1';
         return;
+    }
+    int p = 0;
+    while (p < n && r[p] == l[p]) ++p;
+    int all_one = 1, all_zero = 1;
+    rep(i, p + 1, n) {
+        if (l[i] == '0') all_one = 0;
+        if (r[i] == '1') all_zero = 0;
+    }
+    if (r[n - 1] == '0') {
+        if (!all_one || !all_zero) r[n - 1] = '1';
+    }
+    cout << r << '\n';
+}
+
+void bruteforce() {
+    rep(i, 0, 32) {
+        cout << bitset<5>(i) << '\n';
     }
 }
 
