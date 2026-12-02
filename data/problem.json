@@ -1,7 +1,7 @@
 {
-  "id": "lc/3934",
-  "platform": "leetcode",
-  "url": "https://leetcode.cn/problems/smallest-unique-subarray/",
-  "title": "3934. 最短唯一子数组",
-  "time_limit": ""
+  "id": "cf/1493/E",
+  "platform": "codeforces",
+  "url": "https://codeforces.com/contest/1493/problem/E",
+  "title": "E. Enormous XOR",
+  "time_limit": "1 second"
 }
