@@ -16,6 +16,9 @@
     <Filter Include="03 题解归档\cf\1446" />
     <Filter Include="03 题解归档\cf\1446\d1" />
     <Filter Include="03 题解归档\cf\1446\d1\samples" />
+    <Filter Include="03 题解归档\cf\1451" />
+    <Filter Include="03 题解归档\cf\1451\f" />
+    <Filter Include="03 题解归档\cf\1451\f\samples" />
     <Filter Include="03 题解归档\cf\1458" />
     <Filter Include="03 题解归档\cf\1458\c" />
     <Filter Include="03 题解归档\cf\1458\c\samples" />
@@ -211,6 +214,27 @@
     </None>
     <None Include="solutions\cf\1446\d1\samples\3.in">
       <Filter>03 题解归档\cf\1446\d1\samples</Filter>
+    </None>
+    <None Include="solutions\cf\1451\f\expected.txt">
+      <Filter>03 题解归档\cf\1451\f</Filter>
+    </None>
+    <None Include="solutions\cf\1451\f\input.txt">
+      <Filter>03 题解归档\cf\1451\f</Filter>
+    </None>
+    <None Include="solutions\cf\1451\f\main.cpp">
+      <Filter>03 题解归档\cf\1451\f</Filter>
+    </None>
+    <None Include="solutions\cf\1451\f\problem.json">
+      <Filter>03 题解归档\cf\1451\f</Filter>
+    </None>
+    <None Include="solutions\cf\1451\f\README.md">
+      <Filter>03 题解归档\cf\1451\f</Filter>
+    </None>
+    <None Include="solutions\cf\1451\f\samples\1.ans">
+      <Filter>03 题解归档\cf\1451\f\samples</Filter>
+    </None>
+    <None Include="solutions\cf\1451\f\samples\1.in">
+      <Filter>03 题解归档\cf\1451\f\samples</Filter>
     </None>
     <None Include="solutions\cf\1458\c\expected.txt">
       <Filter>03 题解归档\cf\1458\c</Filter>

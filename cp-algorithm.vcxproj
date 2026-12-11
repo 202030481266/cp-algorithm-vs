@@ -120,6 +120,13 @@
     <None Include="solutions\cf\1446\d1\samples\2.in" />
     <None Include="solutions\cf\1446\d1\samples\3.ans" />
     <None Include="solutions\cf\1446\d1\samples\3.in" />
+    <None Include="solutions\cf\1451\f\expected.txt" />
+    <None Include="solutions\cf\1451\f\input.txt" />
+    <None Include="solutions\cf\1451\f\main.cpp" />
+    <None Include="solutions\cf\1451\f\problem.json" />
+    <None Include="solutions\cf\1451\f\README.md" />
+    <None Include="solutions\cf\1451\f\samples\1.ans" />
+    <None Include="solutions\cf\1451\f\samples\1.in" />
     <None Include="solutions\cf\1458\c\expected.txt" />
     <None Include="solutions\cf\1458\c\input.txt" />
     <None Include="solutions\cf\1458\c\main.cpp" />
