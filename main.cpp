@@ -223,7 +223,7 @@ void matrix(const char* file, int line, const char* name, R&& rows) {
 }  // namespace cp_debug
 
 // Uncomment before the macro definitions below when needed.
- //#define MULTI_CASE_INPUT
+// #define MULTI_CASE_INPUT
 // #define NO_DEBUG
 // LOCAL_FILE is set in VS project properties for local file debugging.
 
@@ -246,65 +246,33 @@ inline constexpr int MOD_197 = 1'000'000'007;
 inline constexpr int MOD_998 = 998'244'353;
 inline constexpr int MAXB = 30;
 
-void solve_even(int n) {
-    int m = n / 2;
-    vi a, b;
-    for (int i = 0, j = 0; i < n; i += 2, ++j) a.push_back(j - m);
-    for (int i = 1, j = 1; i < n; i += 2, ++j) b.push_back(j);
-    ll sum = 0;
-    vi ans(n);
-    for (int i = 1, j = 0; i < n; i += 2, ++j) {
-        sum = a[j] - sum;
-        ans[i] = sum;
-    }
-    sum = 0;
-    for (int i = n - 2, j = sz(b) - 1; i >= 0; i -= 2, --j) {
-        sum = b[j] - sum;
-        ans[i] = sum;
-    }
-    cout << "YES" << '\n';
-    rep(i, 0, n) cout << ans[i] << ' ';
-    cout << '\n';
-}
-
-void solve_odd(int n) {
-    vi ans;
-    int m = (n - 7) / 2;
-    rep(i, 0, m) {
-        int j = i % 3;
-        if (j == 0) {
-            ans.push_back(5);
-            ans.push_back(13);
-        }
-        else if (j == 1) {
-            ans.push_back(-13);
-            ans.push_back(-8);
-        }
-        else {
-            ans.push_back(8);
-            ans.push_back(-5);
-        }
-    }
-    reverse(all(ans));
-    vi res{ -5, 8, 1, -3, -4, -2, 5 };
-    vi b;
-    cout << "YES" << '\n';
-    for (int v : ans) cout << v << ' ';
-    for (int v : res) cout << v << ' ';
-    cout << '\n';
-}
-
 void solve() {
     int n;
     cin >> n;
-    if (n & 1) {
-        if (n < 7) {
-            cout << "NO" << '\n';
-            return;
+    vi a(n), rem(n), ans;
+    for (int& x : a) cin >> x;
+    int base = 1;
+    while (ranges::any_of(a, [](int x) { return x != 0; })) {
+        int p = 1, lo = 0;
+        for (;; p *= 2) {
+            lo = 0;
+            int hi = 0;
+            rep(i, 0, n) {
+                rem[i] = ((a[i] + p) & (2 * p - 1)) - p;
+                chmin(lo, rem[i]);
+                chmax(hi, rem[i]);
+            }
+            if (hi - lo < p) break;
         }
-        solve_odd(n);
+        int neg = -lo;
+        for (int bit = 1; bit < p; bit *= 2) {
+            ans.push_back(base * ((neg & bit) ? -bit : bit));
+        }
+        rep(i, 0, n) a[i] = (a[i] - rem[i]) / (2 * p);
+        base *= 2 * p;
     }
-    else solve_even(n);
+    cout << sz(ans) << '\n';
+    print(ans);
 }
 
 int main() {

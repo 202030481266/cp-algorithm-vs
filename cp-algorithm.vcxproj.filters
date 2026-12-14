@@ -61,6 +61,9 @@
     <Filter Include="03 题解归档\cf\2189" />
     <Filter Include="03 题解归档\cf\2189\E" />
     <Filter Include="03 题解归档\cf\2189\E\samples" />
+    <Filter Include="03 题解归档\cf\949" />
+    <Filter Include="03 题解归档\cf\949\E" />
+    <Filter Include="03 题解归档\cf\949\E\samples" />
     <Filter Include="03 题解归档\lc" />
     <Filter Include="03 题解归档\lc\3934" />
     <Filter Include="03 题解归档\lc\3934\samples" />
@@ -571,6 +574,39 @@
     </None>
     <None Include="solutions\cf\2189\E\samples\1.in">
       <Filter>03 题解归档\cf\2189\E\samples</Filter>
+    </None>
+    <None Include="solutions\cf\949\E\expected.txt">
+      <Filter>03 题解归档\cf\949\E</Filter>
+    </None>
+    <None Include="solutions\cf\949\E\input.txt">
+      <Filter>03 题解归档\cf\949\E</Filter>
+    </None>
+    <None Include="solutions\cf\949\E\main.cpp">
+      <Filter>03 题解归档\cf\949\E</Filter>
+    </None>
+    <None Include="solutions\cf\949\E\problem.json">
+      <Filter>03 题解归档\cf\949\E</Filter>
+    </None>
+    <None Include="solutions\cf\949\E\README.md">
+      <Filter>03 题解归档\cf\949\E</Filter>
+    </None>
+    <None Include="solutions\cf\949\E\samples\1.ans">
+      <Filter>03 题解归档\cf\949\E\samples</Filter>
+    </None>
+    <None Include="solutions\cf\949\E\samples\1.in">
+      <Filter>03 题解归档\cf\949\E\samples</Filter>
+    </None>
+    <None Include="solutions\cf\949\E\samples\2.ans">
+      <Filter>03 题解归档\cf\949\E\samples</Filter>
+    </None>
+    <None Include="solutions\cf\949\E\samples\2.in">
+      <Filter>03 题解归档\cf\949\E\samples</Filter>
+    </None>
+    <None Include="solutions\cf\949\E\samples\3.ans">
+      <Filter>03 题解归档\cf\949\E\samples</Filter>
+    </None>
+    <None Include="solutions\cf\949\E\samples\3.in">
+      <Filter>03 题解归档\cf\949\E\samples</Filter>
     </None>
     <None Include="solutions\lc\3934\expected.txt">
       <Filter>03 题解归档\lc\3934</Filter>
