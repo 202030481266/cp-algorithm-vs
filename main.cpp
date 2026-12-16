@@ -249,30 +249,66 @@ inline constexpr int MAXB = 30;
 void solve() {
     int n;
     cin >> n;
-    vi a(n), rem(n), ans;
-    for (int& x : a) cin >> x;
-    int base = 1;
-    while (ranges::any_of(a, [](int x) { return x != 0; })) {
-        int p = 1, lo = 0;
-        for (;; p *= 2) {
-            lo = 0;
-            int hi = 0;
-            rep(i, 0, n) {
-                rem[i] = ((a[i] + p) & (2 * p - 1)) - p;
-                chmin(lo, rem[i]);
-                chmax(hi, rem[i]);
-            }
-            if (hi - lo < p) break;
+    vii arr(n, vi(n));
+    vii cnt(n, vi(n + 1));
+    rep(i, 0, n) {
+        rep(j, 0, n) {
+            cin >> arr[i][j];
+            cnt[i][arr[i][j]]++;
         }
-        int neg = -lo;
-        for (int bit = 1; bit < p; bit *= 2) {
-            ans.push_back(base * ((neg & bit) ? -bit : bit));
-        }
-        rep(i, 0, n) a[i] = (a[i] - rem[i]) / (2 * p);
-        base *= 2 * p;
     }
-    cout << sz(ans) << '\n';
-    print(ans);
+    vii b(n);
+    vii res;
+    vi ans(n);
+    rep(i, 0, n) {
+        rep(j, 1, n + 1) {
+            if (cnt[i][j] > 1) {
+                b[i].push_back(j);
+            }
+        }
+    }
+    while (true) {
+        bool flag = false;
+        fill(all(ans), 0);
+        int start = -1;
+        rep(i, 0, n) {
+            if (sz(b[i])) {
+                flag = true;
+                start = i;
+                ans[i] = b[i].back();
+            }
+        }
+        if (!flag) break;
+        int p = (start + 1) % n;
+        while (p != start) {
+            if (!ans[p]) {
+                ans[p] = ans[(p - 1 + n) % n];
+            }
+            p = (p + 1) % n;
+        }
+        res.emplace_back(ans);
+        rep(i, 0, n) {
+            int x = ans[(i - 1 + n) % n], y = ans[i];
+            if (x != y) {
+                ++cnt[i][x];
+                --cnt[i][y];
+                if (cnt[i][y] == 1) b[i].pop_back();
+                if (cnt[i][x] == 2) b[i].push_back(x);
+            }
+        }
+    }
+    per(i, 1, n) {
+        vi c;
+        int cur = i;
+        rep(x, 0, n) {
+            c.push_back(cur);
+            cur = (cur + 1) % n;
+        }
+        for (int& v : c) ++v;
+        rep(x, 0, n - i) res.emplace_back(c);
+    }
+    cout << sz(res) << '\n';
+    for (auto& a : res) print(a);
 }
 
 int main() {
