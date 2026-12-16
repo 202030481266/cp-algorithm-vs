@@ -1,3 +1,4 @@
+// https://github.com/202030481266/cp-algorithm-vs
 // C++20+. With local headers, export via: python tools/cp.py export
 // CP-STL index: cp-stl/docs/usage/README.md
 // Uncomment only what this problem needs; VS and tools/cp.py know these paths.
