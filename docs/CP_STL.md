@@ -80,6 +80,8 @@ python tools/cp.py export
 
 生成 **build/submission.cpp**，提交这个文件。会递归展开本地头文件，保留标准库 include 和条件编译；包含保护避免相同头文件重复定义。此命令不修改 main.cpp。
 
+Codeforces、AtCoder 等普通程序保留 `main()`。导出器根据源文件中的两条 [LeetCode 提交标记](FETCH.md#leetcode) 识别力扣题，跳过本地 `leetcode.h` 和结束标记后的驱动。开始标记上方和标记内的 CP-STL 头文件都会展开。标记缺失或顺序错误时，请按模板恢复标记后再导出。
+
 也可指定归档或输出路径：
 
 ```powershell

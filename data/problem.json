@@ -1,7 +1,7 @@
 {
-  "id": "cf/1637/G",
-  "platform": "codeforces",
-  "url": "https://codeforces.com/contest/1637/problem/G",
-  "title": "G. Birthday",
-  "time_limit": "1 second"
+  "id": "lc/2053",
+  "platform": "leetcode",
+  "url": "https://leetcode.cn/problems/kth-distinct-string-in-an-array/",
+  "title": "2053. 数组中第 K 个独一无二的字符串",
+  "time_limit": ""
 }

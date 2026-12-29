@@ -18,17 +18,18 @@ ICPC 训练用的 Visual Studio C++ 工作区：在根目录的 main.cpp 写当�
 工具读写磁盘上的文件，运行命令前先在 VS 中保存（Ctrl+Shift+S）；工具改动 main.cpp 或项目文件后，在 VS 中选择重新加载。
 
 ```powershell
-python tools/cp.py new 2100A        # 备份当前工作，载入模板，抓取样例
+python tools/cp.py new 2100A        # 抓取样例，载入模板，不备份上一题
 python tools/cp.py test             # 编译 main.cpp 并跑全部样例
 python tools/cp.py save             # 归档到 solutions/cf/2100/A
 python tools/cp.py load cf/2100/A   # 载入以前的题目
 ```
 
+- `new` 会直接替换当前 main.cpp 和样例，不自动备份。想保留上一题，请先运行 `python tools/cp.py save`。
 - 题目可以写链接或简写（`2100A`、`abc400_e`、`lc/two-sum`），见[题目写法](docs/FETCH.md#题目写法)。
 - `fetch <题目>` 只补抓样例，不改 main.cpp；不带参数的 `new` 只换成空白模板，此时 save 要写出归档名。
 - Codeforces 开启浏览器验证（403）时，`new`/`fetch` 会等待浏览器扩展 Competitive Companion 把题目发过来：在题目页点一下扩展按钮即可；`listen` 不写题号直接接收，见[说明](docs/FETCH.md#从浏览器接收题目competitive-companion)。
 - save 覆盖已有归档前会确认，题目下的 README.md 笔记会保留。
-- LeetCode 题会生成代码框架和本地驱动，可以直接 test 和 F5 调试；提交时只复制两条分隔线之间的代码，见[说明](docs/FETCH.md#leetcode)。
+- LeetCode 题会生成代码框架和本地驱动，可以直接 test 和 F5 调试。保留两条提交标记，运行 `python tools/cp.py export` 后复制整个 `build/submission.cpp`，见[说明](docs/FETCH.md#leetcode)。
 - 手动增删归档或模板后，运行 `sync` 刷新 VS 中的文件分类。
 
 ## 命令
@@ -39,7 +40,7 @@ python tools/cp.py load cf/2100/A   # 载入以前的题目
 | `run` | 用 data/input.txt 运行一次，输出写到 data/output.txt；加 `--expected <文件>` 同时比较 |
 | `stress --brute <暴力> --gen <生成器>` | 对拍，默认以 main.cpp 为待测程序，反例保存在 build/stress/failures/ |
 | `example <模板>` | 运行模板库自带的例子，如 `example data_structures/fenwick` |
-| `export` | 展开本地头文件，生成可提交的 build/submission.cpp |
+| `export` | 展开本地头文件，生成 build/submission.cpp。自动识别 LeetCode 提交标记并去掉本地驱动 |
 
 常用选项：`--timeout 5`（默认 2 秒）、`--exact`（逐字节比较，默认按 token 比较）、`--exe <路径>`（改用 VS 生成的程序）、`--cxx <编译器>`、`--std c++17`、`-I <目录>`。
 

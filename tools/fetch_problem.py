@@ -424,7 +424,7 @@ def leetcode_main(problem: Problem, snippet: str, meta: dict) -> str:
                 "    // solution yourself.\n    return 0;")
     snippet = "\n".join(line.rstrip() for line in snippet.strip("\n").splitlines())
     return (f"// LeetCode {problem.title}\n// {problem.target.url}\n"
-            "// Submit only the code between the two markers; the rest runs it locally.\n"
+            "// Keep both markers. Run python tools/cp.py export and submit build/submission.cpp.\n"
             "// Local input uses LeetCode's test case format: one value per line.\n"
             '#include "leetcode.h"\n\n'
             "// ---- LeetCode submission begins ----\n"

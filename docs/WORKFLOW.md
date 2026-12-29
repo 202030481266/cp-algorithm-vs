@@ -84,10 +84,10 @@ solutions/
 
 | 命令 | 行为 |
 | --- | --- |
-| python tools/cp.py new 题目链接或简写 | 备份当前工作，载入模板（LeetCode 生成带本地驱动的代码），抓取全部样例 |
-| python tools/cp.py new | 备份当前工作，载入模板，清空当前样例与输出 |
+| python tools/cp.py new 题目链接或简写 | 抓取成功后载入模板（LeetCode 生成带本地驱动的代码）并写入样例，不备份上一题 |
+| python tools/cp.py new | 载入模板，清空当前样例与输出，不备份上一题 |
 | python tools/cp.py fetch 题目链接或简写 | 备份后只更新样例和题目信息，不改 main.cpp |
-| python tools/cp.py listen [--keep-code] | 等待浏览器扩展 Competitive Companion 发来题目，之后同 new；加 --keep-code 时同 fetch |
+| python tools/cp.py listen [--keep-code] | 收到浏览器扩展发来的题目后，备份当前工作，载入模板并写入样例。加 --keep-code 时保留 main.cpp |
 | python tools/cp.py test | 编译一次，检查 data/samples 中的全部样例 |
 | python tools/cp.py save [cf/2100/A] | 保存代码、输入、期望输出和样例；省略名字时用抓取或载入的题目；已有目录先确认覆盖；刷新 VS 分类 |
 | python tools/cp.py load cf/2100/A | 先备份当前工作，再载入已归档的代码和样例 |
@@ -101,7 +101,8 @@ save 遇到已有目录会询问是否覆盖（`[y/N]`）；输入 `y` 或 `yes`
 保留已有 README.md 笔记及其他辅助文件，当前题目保持不变。
 抓取过题目时，save 还会把链接填进 README.md 中空着的“题目链接”一行。
 
-new/load/fetch 前的备份位于 backups/work-时间-随机后缀/，包括 main.cpp、data/ 下的 input.txt、expected.txt、
+`new` 会直接覆盖当前代码和样例。要保留上一题，请先运行 `python tools/cp.py save`。
+`load`、`fetch` 和 `listen` 写入前的备份位于 backups/work-时间-随机后缀/，包括 main.cpp、data/ 下的 input.txt、expected.txt、
 output.txt、problem.json 和 samples/。
 data/brute.cpp、data/gen.cpp 等自建辅助文件保持原位，不会随 save/load 一起归档；
 要保留每题的生成器与暴力，请把它们复制到该题目录，再 sync。
@@ -303,7 +304,7 @@ build/ 不进 Git，其他电脑上的克隆没有这个目录。
 缓存、编译产物、个人 .user 配置和本地备份由 .gitignore 排除。
 backups/ 只存在于本机，不会随 Git 克隆下载；日常提交与同步命令见根目录 README.md。
 
-恢复切题前的工作：在 backups/work-.../ 中找 main.cpp 与 data/，复制所需文件回原位置。
+要恢复已有备份，在 backups/work-.../ 中找 main.cpp 与 data/，复制所需文件回原位置。
 恢复整理前的布局（只在当初整理的电脑上有备份）：先备份现有工作，再把 backups/before-organize-...zip
 解压到独立目录查看，不要直接覆盖现在继续写过的题目。ZIP 中保留了当时的全部根目录源码和 VS 配置，
 文件映射见[整理记录](REORGANIZATION.md)。
@@ -314,7 +315,7 @@ backups/ 只存在于本机，不会随 Git 克隆下载；日常提交与同步
 python -m unittest discover -s tools -p "test_*.py"
 ```
 
-测试使用 build/ 下的隔离临时目录，验证归档/切题备份、覆盖确认与取消、笔记保留、路径边界、
+测试使用 build/ 下的隔离临时目录，验证 new 跳过备份、归档和载入、覆盖确认与取消、笔记保留、路径边界、
 VS 编译列表、输出比较与子进程超时；也会实际编译模板，检查容器打印、宏开关和文件 I/O。
 样例抓取部分用离线保存的页面片段检查三个平台的解析、save/load/fetch 对样例的处理和 test 的判定，
 并实际编译 LeetCode 驱动，核对各种参数类型的输出格式；浏览器扩展的接收部分在本机回环地址的临时端口上收发；

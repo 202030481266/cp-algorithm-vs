@@ -65,8 +65,13 @@
     <Filter Include="03 题解归档\cf\949\E" />
     <Filter Include="03 题解归档\cf\949\E\samples" />
     <Filter Include="03 题解归档\lc" />
+    <Filter Include="03 题解归档\lc\2053" />
+    <Filter Include="03 题解归档\lc\2053\samples" />
     <Filter Include="03 题解归档\lc\3934" />
     <Filter Include="03 题解归档\lc\3934\samples" />
+    <Filter Include="03 题解归档\leetcode" />
+    <Filter Include="03 题解归档\leetcode\kth-distinct-string-in-an-array" />
+    <Filter Include="03 题解归档\leetcode\kth-distinct-string-in-an-array\samples" />
     <Filter Include="04 算法库 cp-stl" />
     <Filter Include="04 算法库 cp-stl\basic" />
     <Filter Include="04 算法库 cp-stl\data_structures" />
@@ -608,6 +613,39 @@
     <None Include="solutions\cf\949\E\samples\3.in">
       <Filter>03 题解归档\cf\949\E\samples</Filter>
     </None>
+    <None Include="solutions\lc\2053\expected.txt">
+      <Filter>03 题解归档\lc\2053</Filter>
+    </None>
+    <None Include="solutions\lc\2053\input.txt">
+      <Filter>03 题解归档\lc\2053</Filter>
+    </None>
+    <None Include="solutions\lc\2053\main.cpp">
+      <Filter>03 题解归档\lc\2053</Filter>
+    </None>
+    <None Include="solutions\lc\2053\problem.json">
+      <Filter>03 题解归档\lc\2053</Filter>
+    </None>
+    <None Include="solutions\lc\2053\README.md">
+      <Filter>03 题解归档\lc\2053</Filter>
+    </None>
+    <None Include="solutions\lc\2053\samples\1.ans">
+      <Filter>03 题解归档\lc\2053\samples</Filter>
+    </None>
+    <None Include="solutions\lc\2053\samples\1.in">
+      <Filter>03 题解归档\lc\2053\samples</Filter>
+    </None>
+    <None Include="solutions\lc\2053\samples\2.ans">
+      <Filter>03 题解归档\lc\2053\samples</Filter>
+    </None>
+    <None Include="solutions\lc\2053\samples\2.in">
+      <Filter>03 题解归档\lc\2053\samples</Filter>
+    </None>
+    <None Include="solutions\lc\2053\samples\3.ans">
+      <Filter>03 题解归档\lc\2053\samples</Filter>
+    </None>
+    <None Include="solutions\lc\2053\samples\3.in">
+      <Filter>03 题解归档\lc\2053\samples</Filter>
+    </None>
     <None Include="solutions\lc\3934\expected.txt">
       <Filter>03 题解归档\lc\3934</Filter>
     </None>
@@ -640,6 +678,39 @@
     </None>
     <None Include="solutions\lc\3934\samples\3.in">
       <Filter>03 题解归档\lc\3934\samples</Filter>
+    </None>
+    <None Include="solutions\leetcode\kth-distinct-string-in-an-array\expected.txt">
+      <Filter>03 题解归档\leetcode\kth-distinct-string-in-an-array</Filter>
+    </None>
+    <None Include="solutions\leetcode\kth-distinct-string-in-an-array\input.txt">
+      <Filter>03 题解归档\leetcode\kth-distinct-string-in-an-array</Filter>
+    </None>
+    <None Include="solutions\leetcode\kth-distinct-string-in-an-array\main.cpp">
+      <Filter>03 题解归档\leetcode\kth-distinct-string-in-an-array</Filter>
+    </None>
+    <None Include="solutions\leetcode\kth-distinct-string-in-an-array\problem.json">
+      <Filter>03 题解归档\leetcode\kth-distinct-string-in-an-array</Filter>
+    </None>
+    <None Include="solutions\leetcode\kth-distinct-string-in-an-array\README.md">
+      <Filter>03 题解归档\leetcode\kth-distinct-string-in-an-array</Filter>
+    </None>
+    <None Include="solutions\leetcode\kth-distinct-string-in-an-array\samples\1.ans">
+      <Filter>03 题解归档\leetcode\kth-distinct-string-in-an-array\samples</Filter>
+    </None>
+    <None Include="solutions\leetcode\kth-distinct-string-in-an-array\samples\1.in">
+      <Filter>03 题解归档\leetcode\kth-distinct-string-in-an-array\samples</Filter>
+    </None>
+    <None Include="solutions\leetcode\kth-distinct-string-in-an-array\samples\2.ans">
+      <Filter>03 题解归档\leetcode\kth-distinct-string-in-an-array\samples</Filter>
+    </None>
+    <None Include="solutions\leetcode\kth-distinct-string-in-an-array\samples\2.in">
+      <Filter>03 题解归档\leetcode\kth-distinct-string-in-an-array\samples</Filter>
+    </None>
+    <None Include="solutions\leetcode\kth-distinct-string-in-an-array\samples\3.ans">
+      <Filter>03 题解归档\leetcode\kth-distinct-string-in-an-array\samples</Filter>
+    </None>
+    <None Include="solutions\leetcode\kth-distinct-string-in-an-array\samples\3.in">
+      <Filter>03 题解归档\leetcode\kth-distinct-string-in-an-array\samples</Filter>
     </None>
     <ClInclude Include="cp-stl\basic\cdq.hpp">
       <Filter>04 算法库 cp-stl\basic</Filter>

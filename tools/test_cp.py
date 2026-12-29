@@ -52,22 +52,24 @@ class WorkspaceTests(unittest.TestCase):
         (self.root / "data/output.txt").write_bytes(b"previous output\n")
         (self.root / "templates/main.cpp").write_text("int main() {}\n", encoding="utf-8")
 
-    def test_save_new_load_and_backups(self):
+    def test_new_skips_backup_but_load_still_backs_up(self):
         with patch("builtins.input", side_effect=AssertionError("New archives need no confirmation")):
             self.assertEqual(cp.save_problem("codeforces/2100/A"), 0)
         archived = self.root / "solutions/codeforces/2100/A/main.cpp"
         self.assertEqual(archived.read_bytes(), self.original)
-        cp.switch_problem(None)
-        backups = list((self.root / "backups").iterdir())
-        self.assertEqual(len(backups), 1)
-        self.assertEqual((backups[0] / "main.cpp").read_bytes(), self.original)
-        self.assertEqual((backups[0] / "data/output.txt").read_bytes(), b"previous output\n")
+        cp.new_problem(None, None)
+        self.assertFalse((self.root / "backups").exists())
+        self.assertEqual((self.root / "main.cpp").read_bytes(), (self.root / "templates/main.cpp").read_bytes())
         self.assertEqual((self.root / "data/input.txt").read_bytes(), b"")
+        (self.root / "main.cpp").write_bytes(b"// next problem\n")
+        (self.root / "data/output.txt").write_bytes(b"next output\n")
         cp.switch_problem("codeforces/2100/A")
         self.assertEqual((self.root / "main.cpp").read_bytes(), self.original)
         self.assertEqual((self.root / "data/input.txt").read_bytes(), b"1\n-2\n")
         self.assertEqual((self.root / "data/expected.txt").read_bytes(), b"-2\n")
-        self.assertEqual(len(list((self.root / "backups").iterdir())), 2)
+        backup, = (self.root / "backups").iterdir()
+        self.assertEqual((backup / "main.cpp").read_bytes(), b"// next problem\n")
+        self.assertEqual((backup / "data/output.txt").read_bytes(), b"next output\n")
 
     def test_confirmed_overwrite_updates_code_and_samples_and_preserves_notes(self):
         cp.save_problem("training/A")
@@ -193,6 +195,8 @@ class WorkspaceTests(unittest.TestCase):
             cp.new_problem("leetcode/two-sum", None)
         self.assertEqual((self.root / "main.cpp").read_text(encoding="utf-8"), "// 生成\n")
         self.assertEqual(self.info()["id"], "leetcode/two-sum")
+        self.assertFalse((self.root / "backups").exists())
+        self.assertFalse((self.root / "solutions").exists())
         with self.assertRaisesRegex(ValueError, "--name"):
             cp.new_problem(None, "cf/1/A")
 
@@ -207,6 +211,7 @@ class WorkspaceTests(unittest.TestCase):
                 patch("fetch_problem.companion_payloads", side_effect=browser(sent)) as listener:
             self.assertEqual(cp.new_problem("1610F", None, 4321, 9), 0)
         listener.assert_called_once_with(4321, 9)
+        self.assertFalse((self.root / "backups").exists())
         self.assertIn("Ignored https://codeforces.com/contest/1/problem/A", self.stdout.getvalue())
         self.assertEqual((self.root / "main.cpp").read_bytes(), (self.root / "templates/main.cpp").read_bytes())
         self.assertEqual(self.files("data/samples"), ["1.ans", "1.in", "2.ans", "2.in"])
@@ -239,6 +244,8 @@ class WorkspaceTests(unittest.TestCase):
         with patch("fetch_problem.companion_payloads", side_effect=browser([luogu])) as listener:
             self.assertEqual(cp.listen_problem(None), 0)
         listener.assert_called_once_with(10043, 300.0)
+        backup, = (self.root / "backups").iterdir()
+        self.assertEqual((backup / "main.cpp").read_bytes(), self.original)
         self.assertEqual((self.root / "main.cpp").read_bytes(), (self.root / "templates/main.cpp").read_bytes())
         self.assertEqual(self.info()["url"], "https://www.luogu.com.cn/problem/P1001")
         self.assertIn("'save' needs one", self.stdout.getvalue())
@@ -273,12 +280,11 @@ class WorkspaceTests(unittest.TestCase):
         self.assertIn("- 题目链接：[A. Sum](https://codeforces.com/contest/1610/problem/F)\n",
                       (archive / "README.md").read_text(encoding="utf-8"))
 
-        cp.switch_problem(None)
+        backups = self.files("backups")
+        cp.new_problem(None, None)
         self.assertFalse((self.root / "data/samples").exists())
         self.assertFalse((self.root / "data/problem.json").exists())
-        backup, = [path for path in (self.root / "backups").iterdir() if (path / "data/samples").is_dir()]
-        self.assertEqual((backup / "data/samples/1.ans").read_bytes(), b"3\n")
-        self.assertEqual(self.info(backup / "data/problem.json")["id"], "cf/1610/F")
+        self.assertEqual(self.files("backups"), backups)
         with self.assertRaisesRegex(ValueError, "archive name"):
             cp.save_problem()
 
@@ -297,6 +303,9 @@ class WorkspaceTests(unittest.TestCase):
         cp.switch_problem("training/A")
         self.assertFalse((self.root / "data/samples").exists())
         self.assertEqual(self.info(), {"id": "training/A"})
+        backup, = [path for path in (self.root / "backups").iterdir() if (path / "data/samples").is_dir()]
+        self.assertEqual((backup / "data/samples/1.ans").read_bytes(), b"3\n")
+        self.assertEqual(self.info(backup / "data/problem.json")["id"], "cf/1610/F")
 
     def test_save_fills_only_an_empty_link_line(self):
         cp.save_problem("training/A")

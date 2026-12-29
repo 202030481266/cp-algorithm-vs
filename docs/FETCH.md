@@ -7,7 +7,7 @@
 ## 快速开始
 
 ```powershell
-# 开新题：备份当前工作 → 载入模板 → 抓取全部样例
+# 开新题会覆盖当前代码和样例，需要保留上一题时先执行 save
 python tools/cp.py new https://codeforces.com/contest/1610/problem/F
 
 # 写完代码，在 VS 中 Ctrl+Shift+S 保存，然后检查所有样例
@@ -112,7 +112,7 @@ Open https://codeforces.com/contest/1545/problem/C and click the Competitive Com
 **用法二：不写题号。** `listen` 接收浏览器发来的任意一道题：
 
 ```powershell
-python tools/cp.py listen               # 相当于 new：备份 → 载入模板 → 写入样例
+python tools/cp.py listen               # 先备份当前工作，再载入模板并写入样例
 python tools/cp.py listen --keep-code   # 相当于 fetch：只更新样例，不改 main.cpp
 ```
 
@@ -132,7 +132,7 @@ python tools/cp.py listen --keep-code   # 相当于 fetch：只更新样例，�
 | data/input.txt、data/expected.txt | 第 1 组样例的副本，供 `run` 和 F5（LOCAL_FILE）使用 |
 | data/problem.json | 当前题目的归档名、链接、标题和时限，由工具维护 |
 
-- 写入前和 new/load 一样，先把当前工作（含 data/samples）备份到 backups/。
+- `new` 不自动备份，即使通过浏览器扩展接收样例也一样。`fetch`、`load` 和单独执行的 `listen` 仍会在写入前把当前工作备份到 backups/。
 - 先联网抓取、解析成功后才写文件；网络或解析出错时不会改动任何文件。
 - 想用第 2 组样例做 F5 调试，把 data/samples/2.in 的内容复制到 data/input.txt。
 - `save` 把 samples/ 和 problem.json 一起归档，并把链接填进该题 README.md 的“题目链接”。只填写空着的这一行，已经写过的内容不会被改。
@@ -185,7 +185,7 @@ LeetCode 按函数签名评测，没有标准输入输出。用 `new` 开题时�
 ```cpp
 // LeetCode 1. 两数之和
 // https://leetcode.cn/problems/two-sum/
-// Submit only the code between the two markers; the rest runs it locally.
+// Keep both markers. Run python tools/cp.py export and submit build/submission.cpp.
 // Local input uses LeetCode's test case format: one value per line.
 #include "leetcode.h"
 
@@ -204,7 +204,12 @@ int main() {
 ```
 
 在框架里写解答，之后 `test`、`run`、F5 调试的用法都和普通题目一样。
-**提交时只复制两条分隔线之间的代码。**
+**提交时保留两条标记和本地 main()，运行 `python tools/cp.py export`，把整个 `build/submission.cpp` 复制到力扣。**
+
+导出器会保留两条标记之间的解答（包括设计题的类），以及开始标记上方的头文件和辅助代码。
+例如在 `#include "leetcode.h"` 下一行加上 `#include "string/trie.hpp"`，导出时会展开 Trie。
+本地 `leetcode.h` 和结束标记之后的代码会被跳过，避免重复定义力扣提供的 ListNode、TreeNode 和 main()。
+只在本地使用的测试代码请放在结束标记之后。
 
 - include/leetcode.h 和 LeetCode 环境一样提供 ListNode、TreeNode、常用标准头文件和 `using namespace std`。
   它负责读入样例、调用你的代码，并按 LeetCode 的格式输出（`[0,1]`、`"abc"`、`true`、`2.50000`、`null`）。

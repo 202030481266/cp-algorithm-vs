@@ -204,6 +204,35 @@ int main() {
         exe = self.compile(output, "submission", std="c++20", includes=False)
         self.assertEqual(self.run_program(exe).stdout.split(), [b"1", b"2", b"0", b"1", b"2", b"0", b"11", b"3", b"5"])
 
+    def test_leetcode_export_with_judge_types_and_trie(self):
+        from export_submission import expand_submission
+        from fetch_problem import Problem, leetcode_main, parse_target
+        source = self.build / "leetcode.cpp"
+        solution = """class Solution {
+public:
+    int solve(ListNode* head, TreeNode* root) {
+        cp::Trie trie;
+        trie.insert("abc");
+        return head->val + root->val + trie.count_prefix("ab");
+    }
+};"""
+        code = leetcode_main(Problem(parse_target("lc/demo")), solution, {"name": "solve"})
+        source.write_text(code.replace('#include "leetcode.h"', '#include "leetcode.h"\n#include "string/trie.hpp"'),
+                          encoding="utf-8")
+        output = self.build / "leetcode_submission.cpp"
+        expand_submission(source, output, [ROOT / "include", LIB, ROOT], ROOT)
+        judge = self.build / "judge.cpp"
+        judge.write_text("""struct ListNode { int val; };
+struct TreeNode { int val; };
+#include "leetcode_submission.cpp"
+int main() {
+    ListNode head{2};
+    TreeNode root{3};
+    return Solution().solve(&head, &root) == 6 ? 0 : 1;
+}
+""", encoding="utf-8")
+        self.run_program(self.compile(judge, "leetcode-export", local=False, includes=False))
+
     def test_usage_examples_and_links(self):
         fence = chr(96) * 3
         for header in self.headers:

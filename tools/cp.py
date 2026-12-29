@@ -216,7 +216,7 @@ def switch_problem(name: str | None) -> int:
     if name is not None:
         info = read_info(source / "problem.json")
         info["id"] = problem_name(name)
-    snapshot()
+        snapshot()
     shutil.copy2(source / "main.cpp", ROOT / "main.cpp")
     (ROOT / "data").mkdir(exist_ok=True)
     for filename in ("input.txt", "expected.txt"):
@@ -319,22 +319,23 @@ def new_problem(spec: str | None, name: str | None, port: int | None = None,
         if name:
             raise ValueError("--name needs a problem to fetch, e.g. new 1610F --name cf/1610/F")
         return switch_problem(None)
-    return start_problem(download(spec, name, port, wait))
+    return start_problem(download(spec, name, port, wait), backup=False)
 
 
 def listen_problem(name: str | None, keep_code: bool = False, port: int | None = None,
                    wait: float | None = None) -> int:
-    """Like new (or, with keep_code, fetch), for whichever problem the browser sends."""
+    """Back up current work and start or update the problem sent by the browser."""
     problem = from_browser(problem_name(name) if name else None, port, wait)
-    return update_samples(problem) if keep_code else start_problem(problem)
+    return update_samples(problem) if keep_code else start_problem(problem, backup=True)
 
 
-def start_problem(problem) -> int:
+def start_problem(problem, *, backup: bool) -> int:
     """Reset main.cpp for a downloaded problem and store its samples."""
     template = ROOT / "templates/main.cpp"
     if problem.code is None and not template.is_file():
         raise ValueError(f"Missing template: {template}")
-    snapshot()
+    if backup:
+        snapshot()
     if problem.code is None:
         shutil.copy2(template, ROOT / "main.cpp")
     else:
@@ -692,9 +693,9 @@ def main() -> int:
     commands.add_parser("sync", help="Refresh Visual Studio file groups")
     problem_help = ("problem URL, or shorthand such as 1610F, cf/1610/F, abc400_e, "
                     "atcoder/abc400/E, leetcode/two-sum")
-    starter = commands.add_parser("new", help="Back up current work; load templates/main.cpp, "
-                                              "or fetch a problem and start it (from the browser "
-                                              "when the site blocks scripts)")
+    starter = commands.add_parser("new", help="Start a problem or load a blank template without a backup",
+                                  description="Replace main.cpp and samples without a backup. "
+                                              "Use 'save' first to keep the current solution.")
     starter.add_argument("problem", nargs="?", help=problem_help)
     fetcher = commands.add_parser("fetch", help="Download samples into data/ without changing main.cpp")
     fetcher.add_argument("problem", help=problem_help)
@@ -736,7 +737,9 @@ def main() -> int:
     tester.add_argument("--timeout", type=positive_float, default=2.0)
     tester.add_argument("--exact", action="store_true")
     compiler_options(tester)
-    exporter = commands.add_parser("export", help="Expand local headers into one OJ submission")
+    exporter = commands.add_parser("export", help="Expand local headers and omit the LeetCode driver",
+                                   description="Export a complete program or detect LeetCode submission "
+                                               "markers and omit the local driver.")
     exporter.add_argument("--source", default="main.cpp")
     exporter.add_argument("--output", default="build/submission.cpp")
     exporter.add_argument("-I", "--include", action="append", default=[], help="Extra header directory")
