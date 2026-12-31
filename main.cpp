@@ -69,9 +69,6 @@ using minpq = priority_queue<T, vec<T>, greater<T>>;
 #define all(x) std::begin(x), std::end(x)
 #define rall(x) std::rbegin(x), std::rend(x)
 #define sz(x) static_cast<int>(std::size(x))
-// Integer index loops over [l, r); both bounds are evaluated once.
-#define rep(i, l, r) for (int i = static_cast<int>(l), i##_end = static_cast<int>(r); i < i##_end; ++i)
-#define per(i, l, r) for (int i = static_cast<int>(r), i##_begin = static_cast<int>(l); i-- > i##_begin; )
 
 template<typename T, typename U>
 bool chmin(T& a, const U& b) {
@@ -227,6 +224,7 @@ void matrix(const char* file, int line, const char* name, R&& rows) {
 // #define MULTI_CASE_INPUT
 // #define NO_DEBUG
 // LOCAL_FILE is set in VS project properties for local file debugging.
+#define per(i, l, r) for (int i = static_cast<int>(r), i##_begin = static_cast<int>(l); i-- > i##_begin; )
 
 #if !defined(ONLINE_JUDGE) && !defined(NO_DEBUG)
 #define debug(...) do { \
@@ -248,59 +246,32 @@ inline constexpr int MOD_998 = 998'244'353;
 inline constexpr int MAXB = 30;
 
 void solve() {
-    int n, m;
-    cin >> n >> m;
-    vector<int> row(n), col(m);
-    for (int i = 0; i < n; ++i) {
-        for (int j = 0; j < m; ++j) {
-            int v;
-            cin >> v;
-            row[i] = max(row[i], v);
-            col[j] = max(col[j], v);
+    int n;
+    cin >> n;
+    vi arr(n);
+    for (int& v : arr) cin >> v;
+    vi ans(n);
+    if (n & 1) {
+        for (int step = 0, l = n / 2, r = l; step < n; step += 2, --l, ++r) {
+            if (step == n - 1) ans[step] = max(arr[l], arr[r]);
+            else ans[step] = max(min(arr[l], max(arr[l + 1], arr[l - 1])), min(arr[r], max(arr[r + 1], arr[r - 1])));
+        }
+        for (int step = 1, l = n / 2 - 1, r = n / 2; step < n; step += 2, --l, ++r) {
+            ans[step] = max(max(arr[l], arr[l + 1]), max(arr[r], arr[r + 1]));
         }
     }
-    sort(row.begin(), row.end());
-    sort(col.begin(), col.end());
-    vector<vector<int>> ans(n, vector<int>(m));
-    vector<bool> vis(n * m + 1);
-    int x = n, y = m;
-    while (x || y) {
-        int a = x ? row[x - 1] : 0;
-        int b = y ? col[y - 1] : 0;
-        if (a >= b) --x;
-        if (b >= a) --y;
-        ans[x][y] = max(a, b);
-        vis[ans[x][y]] = true;
-    }
-    set<int> rest;
-    for (int v = 1; v <= n * m; ++v)
-        if (!vis[v]) rest.insert(rest.end(), v);
-    auto step = [&](int limit) {
-        auto it = rest.lower_bound(limit);
-        assert(it != rest.begin());
-        --it;
-        int v = *it;
-        rest.erase(it);
-        return v;
-    };
-    for (int r = n - 1; r >= 0; --r) {
-        int j = m;
-        while (j > 0 && !ans[r][j - 1]) --j;
-        for (; j < m; ++j) ans[r][j] = step(row[r]);
-    }
-    auto it = rest.rbegin();
-    for (int c = m - 1; c >= 0; --c) {
-        int i = n;
-        while (i > 0 && !ans[i - 1][c]) --i;
-        for (; i < n; ++i) {
-            assert(it != rest.rend() && *it < col[c]);
-            ans[i][c] = *it++;
+    else {
+        for (int step = 0, l = (n - 1) / 2, r = l; step < n; step += 2, --l, ++r) {
+            ans[step] = max(max(arr[l], arr[l + 1]), max(arr[r], arr[r + 1]));
+        }
+        for (int step = 1, l = (n - 1) / 2, r = l + 1; step < n; step += 2, --l, ++r) {
+            if (step == n - 1) ans[step] = max(arr[l], arr[r]);
+            else ans[step] = max(min(arr[l], max(arr[l + 1], arr[l - 1])), min(arr[r], max(arr[r + 1], arr[r - 1])));
         }
     }
-    assert(it == rest.rend());
-    for (const auto& line : ans)
-        for (int j = 0; j < m; ++j)
-            cout << line[j] << (j + 1 == m ? '\n' : ' ');
+    for (int i = 2; i < n; ++i) ans[i] = max(ans[i], ans[i - 2]);
+    ans[n - 1] = *ranges::max_element(arr); // special because N = 1
+    print(ans);
 }
 
 int main() {
