@@ -221,10 +221,9 @@ void matrix(const char* file, int line, const char* name, R&& rows) {
 }  // namespace cp_debug
 
 // Uncomment before the macro definitions below when needed.
-// #define MULTI_CASE_INPUT
+#define MULTI_CASE_INPUT
 // #define NO_DEBUG
 // LOCAL_FILE is set in VS project properties for local file debugging.
-#define per(i, l, r) for (int i = static_cast<int>(r), i##_begin = static_cast<int>(l); i-- > i##_begin; )
 
 #if !defined(ONLINE_JUDGE) && !defined(NO_DEBUG)
 #define debug(...) do { \
@@ -246,32 +245,58 @@ inline constexpr int MOD_998 = 998'244'353;
 inline constexpr int MAXB = 30;
 
 void solve() {
-    int n;
-    cin >> n;
-    vi arr(n);
-    for (int& v : arr) cin >> v;
-    vi ans(n);
-    if (n & 1) {
-        for (int step = 0, l = n / 2, r = l; step < n; step += 2, --l, ++r) {
-            if (step == n - 1) ans[step] = max(arr[l], arr[r]);
-            else ans[step] = max(min(arr[l], max(arr[l + 1], arr[l - 1])), min(arr[r], max(arr[r + 1], arr[r - 1])));
+    int n, need[3]{ 0 };
+    cin >> n >> need[0] >> need[1] >> need[2];
+    vi a(n);
+    for (int& v : a) cin >> v;
+    const ll m = (accumulate(a.begin(), a.end(), 0LL) - 1) / 2;
+    sort(a.begin(), a.end());
+    vi ans[3];
+    for (int round = 0; round < 2; ++round) {
+        int sz = (int)a.size();
+        vector<ll> pre(sz + 1);
+        for (int i = 0; i < sz; ++i) pre[i + 1] = pre[i] + a[i];
+        int id = -1;
+        for (int j = 0; j < 3; ++j) {
+            if (!ans[j].empty()) continue;
+            if (a.back() + pre[need[j] - 1] > m) continue;
+            if (id == -1 || need[j] > need[id]) id = j;
         }
-        for (int step = 1, l = n / 2 - 1, r = n / 2; step < n; step += 2, --l, ++r) {
-            ans[step] = max(max(arr[l], arr[l + 1]), max(arr[r], arr[r + 1]));
+        if (id == -1) {
+            cout << "NO\n";
+            return;
         }
+        int left = need[id];
+        ll sum = 0;
+        vi rest;
+        rest.reserve(sz - left);
+        ans[id].reserve(left);
+        for (int i = sz - 1; i >= 0; --i) {
+            if (left > 0 && i >= left - 1 && sum + a[i] + pre[left - 1] <= m) {
+                ans[id].push_back(a[i]);
+                sum += a[i];
+                --left;
+            }
+            else {
+                rest.push_back(a[i]);
+            }
+        }
+        reverse(rest.begin(), rest.end());
+        a.swap(rest);
     }
-    else {
-        for (int step = 0, l = (n - 1) / 2, r = l; step < n; step += 2, --l, ++r) {
-            ans[step] = max(max(arr[l], arr[l + 1]), max(arr[r], arr[r + 1]));
-        }
-        for (int step = 1, l = (n - 1) / 2, r = l + 1; step < n; step += 2, --l, ++r) {
-            if (step == n - 1) ans[step] = max(arr[l], arr[r]);
-            else ans[step] = max(min(arr[l], max(arr[l + 1], arr[l - 1])), min(arr[r], max(arr[r + 1], arr[r - 1])));
-        }
+    if (accumulate(a.begin(), a.end(), 0LL) > m) {
+        cout << "NO\n";
+        return;
     }
-    for (int i = 2; i < n; ++i) ans[i] = max(ans[i], ans[i - 2]);
-    ans[n - 1] = *ranges::max_element(arr); // special because N = 1
-    print(ans);
+    cout << "YES\n";
+    for (auto& group : ans) {
+        if (group.empty()) group = move(a);
+        for (int i = 0; i < (int)group.size(); ++i) {
+            if (i) cout << ' ';
+            cout << group[i];
+        }
+        cout << '\n';
+    }
 }
 
 int main() {
